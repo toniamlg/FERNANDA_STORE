@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vestidos de Baño | Catálogo</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/estilos.css') }}">
+</head>
+<body>
+
+  <header class="encabezado">
+    <h1 class="logo">FERNANDA STORE</h1>
+    <nav>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+  </header>
+
+  <section class="portada">
+    <div class="portada-texto">
+      <h2>Vestidos de baño</h2>
+      <p>Descubre nuestras prendas y encuentra tu estilo</p>
+      <a href="#catalogo" class="boton">Ver catálogo</a>
+    </div>
+  </section>
+
+  <main id="catalogo" class="contenedor">
+    <h2 class="titulo-seccion">Nuestro catálogo</h2>
+
+    {% if imagenes %}
+    <div class="grilla">
+      {% for img in imagenes %}
+      <article class="producto">
+        <div class="producto-imagen">
+          <img src="{{ url_for('static', path='imagenes/productos/' ~ img) }}"
+               alt="Vestido de baño {{ loop.index }}" loading="lazy">
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="vacio">Aún no hay prendas. Agrega fotos en <code>static/imagenes/productos/</code>.</p>
+    {% endif %}
+  </main>
+
+  <footer id="contacto" class="pie">
+    <p>WhatsApp: +57 300 138 5019</p>
+    <p>Más ropa Instagram: @dl_style_store_</p>
+    
+  </footer>
+
+</body>
+</html>
