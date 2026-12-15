@@ -27,8 +27,19 @@
   <main id="catalogo" class="contenedor">
     <h2 class="titulo-seccion">Nuestro catálogo</h2>
 
-    {% if imagenes %}
+    {% if fotos_db or imagenes %}
     <div class="grilla">
+
+      {# Fotos subidas desde el panel (las más nuevas primero) #}
+      {% for id in fotos_db %}
+      <article class="producto">
+        <div class="producto-imagen">
+          <img src="/foto/{{ id }}" alt="Vestido de baño" loading="lazy">
+        </div>
+      </article>
+      {% endfor %}
+
+      {# Fotos que ya tenías en static/imagenes/productos #}
       {% for img in imagenes %}
       <article class="producto">
         <div class="producto-imagen">
@@ -37,6 +48,7 @@
         </div>
       </article>
       {% endfor %}
+
     </div>
     {% else %}
     <p class="vacio">Aún no hay prendas. Agrega fotos en <code>static/imagenes/productos/</code>.</p>
@@ -46,7 +58,6 @@
   <footer id="contacto" class="pie">
     <p>WhatsApp: +57 300 138 5019</p>
     <p>Más ropa Instagram: @dl_style_store_</p>
-    
   </footer>
 
 </body>
