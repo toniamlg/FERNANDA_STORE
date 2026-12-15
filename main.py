@@ -6,7 +6,6 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-
 import psycopg2
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse, Response
@@ -118,6 +117,18 @@ def es_admin(request: Request) -> bool:
     return ADMIN_ACTIVO and request.session.get("admin") is True
 
 
+def variables_faltantes():
+    return [
+        nombre
+        for nombre, valor in (
+            ("DATABASE_URL", DATABASE_URL),
+            ("ADMIN_PASSWORD", ADMIN_PASSWORD),
+            ("SECRET_KEY", SECRET_KEY),
+        )
+        if not valor
+    ]
+
+
 # ---------- Páginas públicas ----------
 @app.get("/")
 def inicio(request: Request):
@@ -153,6 +164,7 @@ def admin(request: Request, error: str = ""):
         "admin.html",
         {
             "activo": ADMIN_ACTIVO,
+            "faltan": variables_faltantes(),
             "logueado": logueado,
             "error": error,
             "fotos": ids_fotos() if logueado else [],
@@ -191,12 +203,24 @@ async def subir(request: Request, archivo: UploadFile = File(...)):
     except Exception:
         return JSONResponse({"ok": False, "error": "Imagen no válida"}, status_code=400)
 
-    with conexion() as con, con.cursor() as cur:
-        cur.execute(
-            "INSERT INTO prendas (imagen) VALUES (%s) RETURNING id",
-            (psycopg2.Binary(jpeg),),
+    try:
+        with conexion() as con, con.cursor() as cur:
+            cur.execute(
+                "INSERT INTO prendas (imagen) VALUES (%s) RETURNING id",
+                (psycopg2.Binary(jpeg),),
+            )
+            nuevo_id = cur.fetchone()[0]
+    except Exception as error:
+        print("Error al guardar la foto:", error)
+        return JSONResponse(
+            {
+                "ok": False,
+                "error": "No se pudo guardar en la base de datos ("
+                + type(error).__name__
+                + ")",
+            },
+            status_code=500,
         )
-        nuevo_id = cur.fetchone()[0]
     return {"ok": True, "id": nuevo_id}
 
 
